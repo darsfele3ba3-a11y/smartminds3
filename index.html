@@ -1,0 +1,1144 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Minds Academy | ألعاب الحساب</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/twemoji@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f0fdf4; 
+            background-image: radial-gradient(#bbf7d0 2px, transparent 2px);
+            background-size: 30px 30px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .en-font { font-family: 'Nunito', sans-serif; }
+
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        .pop-out { animation: popOut 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popOut { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        
+        .bounce { animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+
+        .btn-modern { transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s; position: relative; overflow: hidden; }
+        .btn-modern:active { transform: scale(0.92); }
+        .card-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        .text-stroke { -webkit-text-stroke: 1px white; }
+
+        img.emoji {
+            height: 1em; width: 1em; margin: 0 .05em 0 .1em; vertical-align: -0.1em; display: inline-block; pointer-events: none; object-fit: contain;
+        }
+
+        .drag-item { touch-action: none; cursor: grab; }
+        .drag-item:active { cursor: grabbing; }
+        .order-btn.correct { background-color: #4ade80 !important; color: white !important; border-color: #16a34a !important; pointer-events: none; transform: scale(1.05); }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-gray-900 bg-opacity-70 backdrop-blur-sm">
+        <div class="bg-white p-8 sm:p-12 rounded-[3rem] card-shadow border-8 border-purple-300 text-center max-w-xl w-full relative">
+            <div class="text-7xl mb-6 bounce">🔐</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-purple-600 mb-4">منصة الألعاب التعليمية</h2>
+            <p class="text-lg sm:text-xl font-bold text-gray-600 mb-8">الرجاء إدخال كلمة المرور للبدء</p>
+            
+            <input type="password" id="passwordInput" class="w-full text-center text-3xl font-black p-4 rounded-2xl border-4 border-blue-200 focus:outline-none focus:border-blue-500 transition-colors mb-4 dir-ltr en-font" placeholder="•••••••">
+            
+            <p id="passwordError" class="text-red-500 font-bold text-lg mb-6 hidden">❌ كلمة المرور غير صحيحة!</p>
+            
+            <button onclick="verifyPassword()" class="btn-modern bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-black py-4 px-8 rounded-full text-2xl sm:text-3xl shadow-xl w-full border-b-[8px] border-indigo-700">
+                دخول 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 via-purple-500 to-pink-500 text-white p-3 md:p-4 shadow-xl sticky top-0 z-50 border-b-4 border-yellow-400">
+        <div class="container mx-auto flex flex-wrap justify-between items-center px-2 gap-2">
+            <div class="flex items-center gap-3 md:gap-5">
+                <img src="logo.jpeg" alt="Logo" class="w-14 h-14 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-full border-4 border-white object-cover bg-white shadow-md flex-shrink-0" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect fill=%22%23fde68a%22 width=%22100%22 height=%22100%22/%3E%3Ctext fill=%22%23c026d3%22 font-family=%22Arial%22 font-weight=%22bold%22 font-size=%2235%22 x=%2250%22 y=%2260%22 text-anchor=%22middle%22%3ESMA%3C/text%3E%3C/svg%3E';">
+                <div class="flex flex-col">
+                    <h1 class="text-xl md:text-3xl lg:text-4xl font-black text-stroke tracking-wide leading-tight">
+                        Smart Minds Academy
+                    </h1>
+                    <span class="text-base md:text-xl lg:text-2xl font-bold text-yellow-300">د. دينا مجاهد</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <div class="hidden md:block text-sm md:text-lg lg:text-xl font-bold bg-white text-purple-600 px-4 py-2 rounded-full shadow-inner border-2 border-purple-200">
+                    KG2 | Math Games
+                </div>
+                <a href="https://wa.me/201019651894" target="_blank" class="flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe57] text-white px-4 py-2 md:px-6 md:py-3 lg:px-8 lg:py-4 rounded-full font-bold shadow-lg transition-transform hover:scale-105 border-2 border-white">
+                    <svg class="w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.347-.272.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                    <span class="text-base md:text-xl lg:text-2xl font-black">تواصل معنا</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 lg:p-12 min-h-screen relative max-w-[90rem]">
+        <div id="app">
+            
+            <!-- 1. Main Menu -->
+            <div id="mainMenu" class="fade-in">
+                <div class="text-center mb-8 md:mb-12 mt-4 bg-white rounded-3xl p-8 border-4 border-dashed border-purple-300 card-shadow">
+                    <h2 class="text-4xl md:text-5xl lg:text-6xl font-black text-purple-600 mb-4">مرحباً بك يا بطل الحساب! 🔢</h2>
+                    <p class="text-xl md:text-2xl lg:text-3xl font-bold text-gray-600">اختر اللعبة وابدأ التحدي والمرح</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 lg:gap-10" id="gamesGrid"></div>
+            </div>
+
+            <!-- 2. Game Area -->
+            <div id="gameArea" class="hidden fade-in w-full mx-auto">
+                <div class="flex flex-wrap justify-between items-center bg-white p-4 md:p-6 lg:p-8 rounded-3xl card-shadow mb-8 border-b-8 border-blue-400">
+                    <button onclick="showMainMenu()" class="btn-modern bg-rose-100 hover:bg-rose-200 text-rose-700 font-black py-3 px-6 md:px-8 rounded-2xl flex items-center gap-2 border-2 border-rose-300 text-xl md:text-2xl lg:text-3xl">
+                        🏠 رجوع
+                    </button>
+                    <div class="text-center flex-1 px-4 my-3 md:my-0">
+                        <h3 id="gameTitle" class="text-2xl md:text-3xl lg:text-4xl font-black text-blue-700">عنوان اللعبة</h3>
+                        <div class="text-lg md:text-xl lg:text-2xl font-bold text-gray-500 bg-gray-100 inline-block px-6 py-2 rounded-full mt-2 border-2 border-gray-200">سؤال <span id="qCurrent" class="text-blue-600">١</span> من <span id="qTotal">١٥</span></div>
+                    </div>
+                    <div class="bg-yellow-300 text-yellow-900 font-black py-3 px-8 rounded-2xl text-3xl md:text-4xl lg:text-5xl border-4 border-yellow-400 shadow-sm flex items-center gap-3">
+                        ⭐ <span id="scoreDisplay">٠</span>
+                    </div>
+                </div>
+
+                <div class="w-full bg-blue-100 rounded-full h-8 lg:h-10 mb-10 border-4 border-blue-200 p-1">
+                    <div id="progressBar" class="bg-gradient-to-r from-green-400 to-green-500 h-full rounded-full transition-all duration-500 relative" style="width: 0%">
+                        <span class="absolute left-0 top-0 -mt-3 lg:-mt-4 text-3xl lg:text-4xl bounce">🚀</span>
+                    </div>
+                </div>
+
+                <div id="questionContainer" class="bg-white p-8 md:p-12 lg:p-16 rounded-[3rem] card-shadow text-center border-8 border-indigo-100 relative min-h-[400px] md:min-h-[500px] flex flex-col justify-center">
+                    <div class="absolute -top-8 right-1/2 transform translate-x-1/2 text-6xl lg:text-7xl">🤔</div>
+                    <h2 id="questionText" class="text-3xl md:text-5xl lg:text-6xl font-black text-indigo-800 mb-12 leading-relaxed mt-6">نص السؤال هنا؟</h2>
+                    <div id="answerArea" class="w-full relative"></div>
+                </div>
+            </div>
+
+            <!-- 3. Result View -->
+            <div id="resultArea" class="hidden fade-in max-w-4xl mx-auto text-center bg-white p-10 md:p-16 lg:p-20 rounded-[4rem] card-shadow border-8 border-yellow-300 mt-12">
+                <div class="text-8xl md:text-[8rem] lg:text-[10rem] mb-8 bounce">🏆</div>
+                <h2 class="text-5xl md:text-7xl lg:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-8">أنت عبقري!</h2>
+                <div class="bg-yellow-50 rounded-[3rem] p-8 md:p-12 mb-10 border-4 border-yellow-200">
+                    <p class="text-3xl md:text-5xl font-bold text-gray-700 mb-4">جمعت من النجوم</p>
+                    <p class="font-black text-yellow-500 text-[5rem] md:text-[8rem] leading-none">⭐ <span id="finalScore">٠</span></p>
+                </div>
+                
+                <button onclick="showMainMenu()" class="btn-modern bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-black py-6 px-12 md:py-8 md:px-16 rounded-full text-4xl md:text-5xl shadow-2xl w-full border-b-[10px] border-indigo-700">
+                    العب لعبة أخرى 🎮
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Center Screen Feedback Overlay -->
+    <div id="centerScreenFeedback" class="fixed inset-0 z-[200] hidden items-center justify-center pointer-events-none bg-black bg-opacity-20 backdrop-blur-sm transition-opacity duration-300">
+        <div id="centerIcon" class="text-[12rem] md:text-[20rem] lg:text-[25rem] drop-shadow-2xl transform scale-0 transition-transform duration-300 ease-out flex items-center justify-center"></div>
+    </div>
+
+    <script>
+        // --- Password Logic ---
+        function verifyPassword() {
+            const input = document.getElementById('passwordInput');
+            const errorMsg = document.getElementById('passwordError');
+            
+            if (input.value === 'omar123') {
+                playCorrectSound();
+                document.getElementById('loginScreen').style.display = 'none';
+            } else {
+                playWrongSound();
+                errorMsg.classList.remove('hidden');
+                input.classList.add('border-red-500', 'shake');
+                setTimeout(() => {
+                    input.classList.remove('border-red-500', 'shake');
+                }, 500);
+            }
+        }
+
+        // --- Sound System ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+        function playCorrectSound() {
+            playTone(523.25, 'sine', 0.1); setTimeout(() => playTone(659.25, 'sine', 0.15), 100); setTimeout(() => playTone(783.99, 'sine', 0.3), 250); 
+        }
+        function playWrongSound() {
+            playTone(250, 'sawtooth', 0.3); setTimeout(() => playTone(200, 'sawtooth', 0.4), 200);
+        }
+        function playPopSound() { playTone(800, 'sine', 0.1); }
+
+        // --- Utils & Helpers ---
+        function toArabicNum(num) {
+            const arabicNumbers = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+            return String(num).replace(/[0-9]/g, function(w) { return arabicNumbers[+w]; });
+        }
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) { let randId = Math.floor(Math.random() * curId); curId -= 1; let tmp = array[curId]; array[curId] = array[randId]; array[randId] = tmp; }
+            return array;
+        }
+
+        function getUniqueRandoms(min, max, count, exclude = []) {
+            let nums = new Set();
+            while(nums.size < count) { let n = Math.floor(Math.random() * (max - min + 1)) + min; if(!exclude.includes(n)) nums.add(n); }
+            return Array.from(nums);
+        }
+
+        const numWords = { 
+            0:"صفر", 1:"واحد", 2:"اثنان", 3:"ثلاثة", 4:"أربعة", 5:"خمسة", 
+            6:"ستة", 7:"سبعة", 8:"ثمانية", 9:"تسعة", 10:"عشرة"
+        };
+
+        const svgGreaterRight = `<svg viewBox="0 0 24 24" class="w-10 h-10 sm:w-16 sm:h-16 md:w-24 md:h-24 lg:w-32 lg:h-32 inline-block drop-shadow-md"><path d="M 20 4 L 4 12 L 20 20" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const svgGreaterLeft = `<svg viewBox="0 0 24 24" class="w-10 h-10 sm:w-16 sm:h-16 md:w-24 md:h-24 lg:w-32 lg:h-32 inline-block drop-shadow-md"><path d="M 4 4 L 20 12 L 4 20" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const svgEqual = `<svg viewBox="0 0 24 24" class="w-10 h-10 sm:w-16 sm:h-16 md:w-24 md:h-24 lg:w-32 lg:h-32 inline-block drop-shadow-md"><path d="M 4 9 L 20 9 M 4 15 L 20 15" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+        // دالة رسم الأيدي مبرمجة بحجم مناسب
+        function getHandSVG(fingers) {
+            if (fingers === 0) return '';
+            
+            const skin = "#fcd34d"; 
+            const darkSkin = "#d97706"; 
+            const stroke = "#d97706";
+            const sw = "3";
+
+            const thumbExt = fingers >= 5;
+            const pinkyExt = fingers >= 4;
+            const ringExt = fingers >= 3;
+            const middleExt = fingers >= 2;
+            const indexExt = fingers >= 1;
+
+            return `
+            <svg viewBox="0 0 134 130" class="w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20 lg:w-28 lg:h-28 inline-block drop-shadow-md mx-1">
+                ${thumbExt ? `<path d="M 30 80 L 10 55 A 12 12 0 0 1 25 40 L 45 65" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${indexExt ? `<rect x="30" y="15" width="20" height="50" rx="10" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${middleExt ? `<rect x="54" y="5" width="20" height="60" rx="10" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${ringExt ? `<rect x="78" y="12" width="20" height="53" rx="10" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${pinkyExt ? `<rect x="102" y="25" width="20" height="40" rx="10" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+
+                <rect x="30" y="55" width="92" height="65" rx="20" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>
+
+                ${!indexExt ? `<rect x="30" y="55" width="20" height="35" rx="10" fill="${darkSkin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${!middleExt ? `<rect x="54" y="55" width="20" height="35" rx="10" fill="${darkSkin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${!ringExt ? `<rect x="78" y="55" width="20" height="35" rx="10" fill="${darkSkin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${!pinkyExt ? `<rect x="102" y="55" width="20" height="35" rx="10" fill="${darkSkin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+                ${!thumbExt ? `<path d="M 30 80 L 55 65 A 12 12 0 0 1 70 80 L 45 95" fill="${darkSkin}" stroke="${stroke}" stroke-width="${sw}"/>` : ''}
+            </svg>
+            `;
+        }
+
+        function getFingersVisual(n) {
+            let h1 = Math.min(n, 5);
+            let h2 = n > 5 ? n - 5 : 0;
+            return `<div class="flex justify-center items-center dir-ltr">${getHandSVG(h1)}${h2 > 0 ? getHandSVG(h2) : ''}</div>`;
+        }
+
+        // --- Drag & Drop Core Logic ---
+        function setupDragAndDrop(container, validateDrop) {
+            let draggedEl = null;
+            let startX, startY, initX, initY, clone;
+
+            const items = container.querySelectorAll('.drag-item');
+            items.forEach(item => {
+                item.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    draggedEl = item;
+                    const rect = item.getBoundingClientRect();
+                    clone = item.cloneNode(true);
+                    clone.style.position = 'fixed';
+                    clone.style.left = rect.left + 'px';
+                    clone.style.top = rect.top + 'px';
+                    clone.style.width = rect.width + 'px';
+                    clone.style.height = rect.height + 'px';
+                    clone.style.margin = '0';
+                    clone.style.zIndex = '9999';
+                    clone.style.pointerEvents = 'none';
+                    clone.style.transition = 'none';
+                    clone.classList.add('scale-110', 'opacity-90', 'shadow-2xl');
+                    document.body.appendChild(clone);
+
+                    item.style.opacity = '0.1';
+
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    initX = rect.left;
+                    initY = rect.top;
+
+                    document.addEventListener('pointermove', onMove, {passive: false});
+                    document.addEventListener('pointerup', onUp);
+                });
+            });
+
+            function onMove(e) {
+                if(!clone) return;
+                e.preventDefault();
+                clone.style.left = (initX + (e.clientX - startX)) + 'px';
+                clone.style.top = (initY + (e.clientY - startY)) + 'px';
+            }
+
+            function onUp(e) {
+                document.removeEventListener('pointermove', onMove);
+                document.removeEventListener('pointerup', onUp);
+                if(!clone || !draggedEl) return;
+
+                clone.style.display = 'none';
+                const target = document.elementFromPoint(e.clientX, e.clientY);
+                clone.style.display = '';
+
+                const dropZone = target ? target.closest('.drop-zone') : null;
+
+                if (dropZone && !dropZone.hasChildNodes() && !dropZone.classList.contains('locked')) {
+                    dropZone.appendChild(draggedEl);
+                    draggedEl.style.position = 'static';
+                    draggedEl.style.opacity = '1';
+                    draggedEl.classList.remove('scale-110', 'hover:scale-105', 'shadow-2xl');
+                    draggedEl.style.margin = '0';
+                    draggedEl.style.width = '100%';
+                    draggedEl.style.height = '100%';
+                    
+                    draggedEl.onclick = () => {
+                        const pool = container.querySelector('.drag-container');
+                        if(pool && !dropZone.classList.contains('locked')) {
+                            draggedEl.style.width = '';
+                            draggedEl.style.height = '';
+                            draggedEl.classList.add('hover:scale-105');
+                            pool.appendChild(draggedEl);
+                            draggedEl.onclick = null; 
+                        }
+                    };
+                    
+                    playPopSound();
+                    validateDrop();
+                } else {
+                    draggedEl.style.opacity = '1';
+                }
+                clone.remove();
+                clone = null;
+                draggedEl = null;
+            }
+        }
+
+        // --- Games Generators ---
+        
+        // 1. الجمع
+        function genGame1() {
+            let qPool = [];
+            let used = new Set();
+            while(qPool.length < 15) {
+                let a = Math.floor(Math.random() * 5) + 1;
+                let b = Math.floor(Math.random() * 5) + 1;
+                let sum = a + b;
+                let key = `${a}+${b}`;
+                if(used.has(key)) continue;
+                used.add(key);
+                let wrongs = getUniqueRandoms(2, 12, 2, [sum]);
+                qPool.push({
+                    t: 'mcq',
+                    q: `<div class="text-[4rem] sm:text-[6rem] md:text-[8rem] lg:text-[10rem] text-blue-600 mb-4 tracking-widest font-black drop-shadow-md flex justify-center items-center gap-2 md:gap-4 flex-wrap"><span>${toArabicNum(a)}</span> <span class="text-rose-500">+</span> <span>${toArabicNum(b)}</span> <span>=</span> <span class="text-gray-400">؟</span></div>`,
+                    c: `<span>${toArabicNum(sum)}</span>`,
+                    o: shuffleArray([sum, ...wrongs].map(n => `<span>${toArabicNum(n)}</span>`))
+                });
+            }
+            return qPool;
+        }
+
+        // 2. الطرح
+        function genGame2() {
+            let qPool = [];
+            let used = new Set();
+            while(qPool.length < 15) {
+                let a_ones = Math.floor(Math.random() * 9) + 1; 
+                let a_tens = Math.random() > 0.5 ? 1 : 0; 
+                let a = a_tens * 10 + a_ones;
+                let b = Math.floor(Math.random() * a_ones); 
+                
+                if (b === 0) b = 1;
+                if (a_ones === 1) b = 1;
+                if(a === b) continue;
+
+                let diff = a - b;
+                let key = `${a}-${b}`;
+                if(used.has(key)) continue;
+                used.add(key);
+
+                let wrongs = getUniqueRandoms(1, 15, 2, [diff]);
+                qPool.push({
+                    t: 'mcq',
+                    q: `<div class="text-[4rem] sm:text-[6rem] md:text-[8rem] lg:text-[10rem] text-emerald-600 mb-4 tracking-widest font-black drop-shadow-md flex justify-center items-center gap-2 md:gap-4 flex-wrap"><span>${toArabicNum(a)}</span> <span class="text-rose-500">-</span> <span>${toArabicNum(b)}</span> <span>=</span> <span class="text-gray-400">؟</span></div>`,
+                    c: `<span>${toArabicNum(diff)}</span>`,
+                    o: shuffleArray([diff, ...wrongs].map(n => `<span>${toArabicNum(n)}</span>`))
+                });
+            }
+            return qPool;
+        }
+
+        // 3. رتب تصاعدي
+        function genGame3() {
+            let qPool = [];
+            for(let i=0; i<10; i++) {
+                let nums = getUniqueRandoms(1, 30, 4).sort((a,b)=>a-b);
+                let scrambled = shuffleArray([...nums]);
+                qPool.push({
+                    t: 'order',
+                    q: `اسحب الأرقام ورتبها من الأصغر إلى الأكبر (تصاعدياً):`,
+                    ans: nums,
+                    shuffled: scrambled
+                });
+            }
+            return qPool;
+        }
+
+        // 4. رتب تنازلي
+        function genGame4() {
+            let qPool = [];
+            for(let i=0; i<10; i++) {
+                let nums = getUniqueRandoms(1, 30, 4).sort((a,b)=>b-a); 
+                let scrambled = shuffleArray([...nums]);
+                qPool.push({
+                    t: 'order',
+                    q: `اسحب الأرقام ورتبها من الأكبر إلى الأصغر (تنازلياً):`,
+                    ans: nums,
+                    shuffled: scrambled
+                });
+            }
+            return qPool;
+        }
+
+        // 5. أكبر، أصغر، يساوي
+        function genGame5() {
+            let qPool = [];
+            for(let i=0; i<15; i++) {
+                let a = Math.floor(Math.random() * 30) + 1;
+                let b = Math.floor(Math.random() * 30) + 1;
+                if(a===b && Math.random()>0.15) b = Math.floor(Math.random() * 30) + 1;
+                
+                let ansSvg;
+                if(a > b) ansSvg = svgGreaterRight; 
+                else if(a < b) ansSvg = svgGreaterLeft; 
+                else ansSvg = svgEqual;
+
+                qPool.push({
+                    t: 'drag_sign',
+                    q: `اسحب العلامة الصحيحة وضعها في المربع:`,
+                    a: a,
+                    b: b,
+                    ans: ansSvg
+                });
+            }
+            return qPool;
+        }
+
+        // 6. الرقم بالحروف
+        function genGame6() {
+            let qPool = [];
+            const emojis = ['🍎','⚽','🚗','✏️','🎈','🧸','🌟','🍓'];
+            for(let i=0; i<15; i++) {
+                let n = Math.floor(Math.random() * 10) + 1; 
+                let cWord = numWords[n];
+                let emoji = emojis[Math.floor(Math.random() * emojis.length)];
+                let visual = Array(n).fill(`<span style="margin: 0.1em;">${emoji}</span>`).join('');
+                
+                let wrongs = getUniqueRandoms(1, 10, 2, [n]).map(x => numWords[x]);
+                qPool.push({
+                    t: 'mcq',
+                    q: `اختر الكلمة الصحيحة المعبرة عن العدد:<br><div class="flex flex-wrap justify-center gap-1 sm:gap-2 mt-4 md:mt-8 max-w-3xl mx-auto text-4xl sm:text-[4rem] md:text-[5rem] lg:text-[6rem] drop-shadow-md dir-ltr">${visual}</div>`,
+                    c: `<span>${cWord}</span>`,
+                    o: shuffleArray([cWord, ...wrongs].map(w => `<span>${w}</span>`))
+                });
+            }
+            return qPool;
+        }
+
+        // 7. السابق والتالي
+        function genGame7() {
+            let qPool = [];
+            let used = new Set();
+            while(qPool.length < 15) {
+                let n = Math.floor(Math.random() * 88) + 10; 
+                if(used.has(n)) continue;
+                used.add(n);
+                let prev = n - 1;
+                let next = n + 1;
+                let wrongs = getUniqueRandoms(Math.max(1, n-5), n+5, 2, [prev, next, n]);
+                
+                qPool.push({
+                    t: 'prevnext',
+                    q: `اسحب الرقم السابق والرقم التالي إلى مكانهما الصحيح:`,
+                    n: n,
+                    prev: prev,
+                    next: next,
+                    shuffled: shuffleArray([prev, next, ...wrongs])
+                });
+            }
+            return qPool;
+        }
+
+        // 8. الآحاد والعشرات
+        function genGame8() {
+            let qPool = [];
+            let used = new Set();
+            while(qPool.length < 15) {
+                let n = Math.floor(Math.random() * 89) + 10; 
+                if(used.has(n)) continue;
+                used.add(n);
+                let ones = n % 10;
+                let tens = Math.floor(n / 10);
+                
+                let ans = `<span class="text-xl sm:text-3xl md:text-5xl lg:text-6xl text-indigo-700 leading-normal"><b class="text-rose-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum(ones)}</b> آحاد<br>و <b class="text-blue-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum(tens)}</b> عشرات</span>`;
+                let w1 = `<span class="text-xl sm:text-3xl md:text-5xl lg:text-6xl text-indigo-700 leading-normal"><b class="text-rose-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum(tens)}</b> آحاد<br>و <b class="text-blue-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum(ones)}</b> عشرات</span>`;
+                
+                let randO = (ones+1)%10; 
+                let randT = (tens === 9) ? 8 : tens + 1;
+                if (randO === ones && randT === tens) randT = (tens===1)?2:1; 
+                
+                if (ones === tens) {
+                    w1 = `<span class="text-xl sm:text-3xl md:text-5xl lg:text-6xl text-indigo-700 leading-normal"><b class="text-rose-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum((ones+2)%10)}</b> آحاد<br>و <b class="text-blue-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum(tens)}</b> عشرات</span>`;
+                }
+
+                let w2 = `<span class="text-xl sm:text-3xl md:text-5xl lg:text-6xl text-indigo-700 leading-normal"><b class="text-rose-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum(randO)}</b> آحاد<br>و <b class="text-blue-500 text-3xl sm:text-5xl md:text-7xl">${toArabicNum(randT)}</b> عشرات</span>`;
+                
+                qPool.push({
+                    t: 'mcq_large',
+                    q: `حدد الآحاد والعشرات للرقم:<br><div class="text-[6rem] md:text-[10rem] lg:text-[12rem] text-sky-600 mt-2 md:mt-4 font-black drop-shadow-xl">${toArabicNum(n)}</div>`,
+                    c: ans,
+                    o: shuffleArray([ans, w1, w2])
+                });
+            }
+            return qPool;
+        }
+
+        // 9. عد واختر
+        function genGame9() {
+            let qPool = [];
+            for(let i=0; i<15; i++) {
+                let count = Math.floor(Math.random() * 15) + 5;
+                let dots = Array(count).fill(`<div class="w-6 h-6 sm:w-8 sm:h-8 md:w-12 md:h-12 rounded-full bg-rose-500 shadow-md m-1"></div>`).join('');
+                let wrongs = getUniqueRandoms(5, 20, 2, [count]);
+                qPool.push({
+                    t: 'mcq',
+                    q: `عُدّ النقاط واختر الرقم الصحيح:<br><div class="flex flex-wrap justify-center mt-6 md:mt-8 max-w-xs md:max-w-xl mx-auto bg-rose-50 p-4 md:p-10 rounded-2xl md:rounded-[3rem] border-2 md:border-4 border-rose-200 dir-ltr">${dots}</div>`,
+                    c: `<span>${toArabicNum(count)}</span>`,
+                    o: shuffleArray([count, ...wrongs].map(n => `<span>${toArabicNum(n)}</span>`))
+                });
+            }
+            return qPool;
+        }
+
+        // 10. جمع متقدم
+        function genGame10() {
+            let qPool = [];
+            let used = new Set();
+            while(qPool.length < 15) {
+                let type = Math.random();
+                let a1, a2, b1, b2;
+                
+                a1 = Math.floor(Math.random() * 9);
+                b1 = Math.floor(Math.random() * (9 - a1 + 1)); 
+                
+                if (type > 0.5) {
+                    a2 = Math.floor(Math.random() * 8) + 1; 
+                    b2 = 0; 
+                } else {
+                    a2 = Math.floor(Math.random() * 8) + 1; 
+                    b2 = Math.floor(Math.random() * (9 - a2 + 1)); 
+                    if(b2 === 0) b2 = 1;
+                }
+                
+                if (a1===0 && b1===0) b1 = 1;
+
+                let a = a2*10 + a1;
+                let b = b2*10 + b1;
+                let sum = a + b;
+                
+                let key = `${a}+${b}`;
+                if(used.has(key)) continue;
+                used.add(key);
+
+                let wrongs = getUniqueRandoms(Math.max(10, sum-10), sum+15, 2, [sum]);
+                qPool.push({
+                    t: 'mcq',
+                    q: `أوجد ناتج الجمع:<br><div class="text-[4rem] sm:text-[6rem] md:text-[8rem] lg:text-[10rem] text-violet-600 mt-4 md:mt-6 tracking-widest font-black drop-shadow-md flex justify-center items-center gap-2 md:gap-4 flex-wrap"><span>${toArabicNum(a)}</span> <span class="text-rose-500">+</span> <span>${toArabicNum(b)}</span> <span>=</span> <span class="text-gray-400">؟</span></div>`,
+                    c: `<span>${toArabicNum(sum)}</span>`,
+                    o: shuffleArray([sum, ...wrongs].map(n => `<span>${toArabicNum(n)}</span>`))
+                });
+            }
+            return qPool;
+        }
+
+        // 11. الحرف الناقص
+        function genGame11() {
+            let qPool = [];
+            const connectedWords = [
+                { w: "صفر", p: ["صـ", "ـفـ", "ـر"] },
+                { w: "واحد", p: ["و", "ا", "حـ", "ـد"] },
+                { w: "اثنان", p: ["ا", "ثـ", "ـنـ", "ـا", "ن"] },
+                { w: "ثلاثة", p: ["ثـ", "ـلـ", "ـا", "ثـ", "ـة"] },
+                { w: "أربعة", p: ["أ", "ر", "بـ", "ـعـ", "ـة"] },
+                { w: "خمسة", p: ["خـ", "ـمـ", "ـسـ", "ـة"] },
+                { w: "ستة", p: ["سـ", "ـتـ", "ـة"] },
+                { w: "سبعة", p: ["سـ", "ـبـ", "ـعـ", "ـة"] },
+                { w: "ثمانية", p: ["ثـ", "ـمـ", "ـا", "نـ", "ـيـ", "ـة"] },
+                { w: "تسعة", p: ["تـ", "ـسـ", "ـعـ", "ـة"] },
+                { w: "عشرة", p: ["عـ", "ـشـ", "ـر", "ة"] }
+            ];
+
+            let allParts = [];
+            connectedWords.forEach(obj => allParts.push(...obj.p));
+            allParts = [...new Set(allParts)];
+
+            for(let i=0; i<15; i++) {
+                let obj = connectedWords[Math.floor(Math.random() * connectedWords.length)];
+                let missingIdx = Math.floor(Math.random() * obj.p.length);
+                let missingChar = obj.p[missingIdx];
+                
+                let displayHtml = obj.p.map((c, idx) => {
+                    if(idx === missingIdx) return `<span class="flex items-center justify-center w-8 h-12 sm:w-12 sm:h-16 md:w-20 md:h-24 lg:w-32 lg:h-36 border-b-4 md:border-b-8 border-rose-500 mx-1 text-transparent bg-gray-50 rounded-t-xl md:rounded-t-2xl">_</span>`;
+                    return `<span class="flex items-center justify-center min-w-[2.5rem] sm:min-w-[3rem] h-12 sm:h-16 md:min-w-[5rem] md:h-24 lg:min-w-[8rem] lg:h-36 px-1 md:px-2 border-b-4 md:border-b-8 border-blue-400 mx-[2px] md:mx-1 bg-blue-50 text-blue-700 rounded-t-xl md:rounded-t-2xl pb-1 md:pb-2 shadow-inner leading-none">${c}</span>`;
+                }).join('');
+                
+                let possibleWrongs = allParts.filter(c => c !== missingChar);
+                let wrongs = shuffleArray(possibleWrongs).slice(0, 2);
+                
+                qPool.push({
+                    t: 'mcq',
+                    q: `اختر الحرف الناقص لتكملة الكلمة:<br><div class="text-3xl sm:text-5xl md:text-[7rem] lg:text-[9rem] mt-6 md:mt-10 flex justify-center items-center font-black flex-wrap">${displayHtml}</div>`,
+                    c: `<span>${missingChar}</span>`,
+                    o: shuffleArray([missingChar, ...wrongs].map(c => `<span>${c}</span>`))
+                });
+            }
+            return qPool;
+        }
+
+        // 12. توصيل الصورة بالرقم
+        function genGame12() {
+            let qPool = [];
+            for(let round=0; round<5; round++) {
+                let nums = getUniqueRandoms(1, 10, 3);
+                let pairs = nums.map(n => {
+                    return {
+                        w: `<span class="text-4xl sm:text-5xl md:text-[6rem] text-blue-700 font-black">${toArabicNum(n)}</span>`,
+                        e: getFingersVisual(n),
+                        val: n
+                    };
+                });
+                qPool.push({
+                    t: 'match',
+                    q: 'صل العدد بالأصابع التي تمثله <br> <span class="text-base sm:text-xl md:text-2xl text-gray-500 font-normal">(اضغط على الرقم ثم صورته)</span>',
+                    pairs: pairs
+                });
+            }
+            return qPool;
+        }
+
+        // 13. أكمل التسلسل
+        function genGame13() {
+            let qPool = [];
+            let used = new Set();
+            while(qPool.length < 15) {
+                let start = Math.floor(Math.random() * 85) + 1; 
+                if(used.has(start)) continue;
+                used.add(start);
+                let s1 = start, s2 = start+1, s3 = start+2, s4 = start+3;
+                let ansText = `<span class="text-blue-600">${toArabicNum(s3)} ، ${toArabicNum(s4)}</span>`;
+                let w1 = `<span class="text-blue-600">${toArabicNum(s2)} ، ${toArabicNum(s3)}</span>`;
+                let w2 = `<span class="text-blue-600">${toArabicNum(s4)} ، ${toArabicNum(s4+1)}</span>`;
+                
+                qPool.push({
+                    t: 'mcq_large',
+                    q: `أكمل تسلسل الأرقام:<br><div class="text-3xl sm:text-5xl md:text-7xl lg:text-[7rem] text-indigo-700 mt-6 md:mt-10 tracking-widest flex gap-2 md:gap-8 justify-center items-center flex-wrap"><span>${toArabicNum(s1)}</span> <span class="text-xl sm:text-3xl md:text-5xl text-gray-400">،</span> <span>${toArabicNum(s2)}</span> <span class="text-xl sm:text-3xl md:text-5xl text-gray-400">،</span> <span class="text-gray-300">__</span> <span class="text-xl sm:text-3xl md:text-5xl text-gray-400">،</span> <span class="text-gray-300">__</span></div>`,
+                    c: ansText,
+                    o: shuffleArray([ansText, w1, w2])
+                });
+            }
+            return qPool;
+        }
+
+        // 14. أشكال الكسور
+        function genGame14() {
+            let qPool = [];
+            const svgClass = "w-32 h-32 sm:w-40 sm:h-40 md:w-56 md:h-56 lg:w-64 lg:h-64 mx-auto drop-shadow-xl";
+            const circleHalf = `<svg viewBox="0 0 100 100" class="${svgClass}"><circle cx="50" cy="50" r="45" fill="white" stroke="#374151" stroke-width="4"/><path d="M 50 5 A 45 45 0 0 1 50 95 Z" fill="#3b82f6" stroke="#374151" stroke-width="4"/><line x1="50" y1="5" x2="50" y2="95" stroke="#374151" stroke-width="4"/></svg>`;
+            const circleQuarter = `<svg viewBox="0 0 100 100" class="${svgClass}"><circle cx="50" cy="50" r="45" fill="white" stroke="#374151" stroke-width="4"/><path d="M 50 50 L 50 5 A 45 45 0 0 1 95 50 Z" fill="#ef4444" stroke="#374151" stroke-width="4"/><line x1="50" y1="5" x2="50" y2="95" stroke="#374151" stroke-width="4"/><line x1="5" y1="50" x2="95" y2="50" stroke="#374151" stroke-width="4"/></svg>`;
+            const pizzaHalf = `<svg viewBox="0 0 100 100" class="${svgClass}"><circle cx="50" cy="50" r="45" fill="#fef08a" stroke="#d97706" stroke-width="4"/><path d="M 50 5 A 45 45 0 0 1 50 95 Z" fill="#f59e0b" stroke="#d97706" stroke-width="4"/><circle cx="30" cy="30" r="4" fill="#b91c1c"/><circle cx="30" cy="70" r="4" fill="#b91c1c"/><circle cx="70" cy="50" r="4" fill="#b91c1c"/><circle cx="65" cy="30" r="4" fill="#b91c1c"/><line x1="50" y1="5" x2="50" y2="95" stroke="#d97706" stroke-width="4"/></svg>`;
+            const pizzaQuarter = `<svg viewBox="0 0 100 100" class="${svgClass}"><circle cx="50" cy="50" r="45" fill="#fef08a" stroke="#d97706" stroke-width="4"/><path d="M 50 50 L 50 5 A 45 45 0 0 1 95 50 Z" fill="#f59e0b" stroke="#d97706" stroke-width="4"/><circle cx="30" cy="30" r="4" fill="#b91c1c"/><circle cx="30" cy="70" r="4" fill="#b91c1c"/><circle cx="70" cy="70" r="4" fill="#b91c1c"/><circle cx="75" cy="30" r="4" fill="#b91c1c"/><line x1="50" y1="5" x2="50" y2="95" stroke="#d97706" stroke-width="4"/><line x1="5" y1="50" x2="95" y2="50" stroke="#d97706" stroke-width="4"/></svg>`;
+            const windowHalf = `<svg viewBox="0 0 100 100" class="${svgClass}"><rect x="10" y="10" width="80" height="80" fill="#e0f2fe" stroke="#0369a1" stroke-width="6"/><rect x="10" y="10" width="40" height="80" fill="#38bdf8" stroke="#0369a1" stroke-width="4"/><line x1="50" y1="10" x2="50" y2="90" stroke="#0369a1" stroke-width="6"/><line x1="10" y1="50" x2="90" y2="50" stroke="#0369a1" stroke-width="6"/></svg>`;
+            const windowQuarter = `<svg viewBox="0 0 100 100" class="${svgClass}"><rect x="10" y="10" width="80" height="80" fill="#e0f2fe" stroke="#0369a1" stroke-width="6"/><rect x="50" y="10" width="40" height="40" fill="#38bdf8" stroke="#0369a1" stroke-width="4"/><line x1="50" y1="10" x2="50" y2="90" stroke="#0369a1" stroke-width="6"/><line x1="10" y1="50" x2="90" y2="50" stroke="#0369a1" stroke-width="6"/></svg>`;
+
+            const fractions = [
+                { svg: circleHalf, ans: '١/٢ (نصف)' }, { svg: circleQuarter, ans: '١/٤ (ربع)' },
+                { svg: pizzaHalf, ans: '١/٢ (نصف)' }, { svg: pizzaQuarter, ans: '١/٤ (ربع)' },
+                { svg: windowHalf, ans: '١/٢ (نصف)' }, { svg: windowQuarter, ans: '١/٤ (ربع)' }
+            ];
+
+            for(let i=0; i<10; i++) {
+                let item = fractions[Math.floor(Math.random() * fractions.length)];
+                let wrongs = item.ans === '١/٢ (نصف)' ? ['١/٤ (ربع)'] : ['١/٢ (نصف)'];
+                let options = shuffleArray([item.ans, wrongs[0]]);
+
+                qPool.push({
+                    t: 'mcq_large',
+                    q: `ما هو الكسر الذي يمثل الجزء المظلل؟<br><div class="mt-8 mb-6">${item.svg}</div>`,
+                    c: `<span class="text-3xl sm:text-4xl md:text-6xl lg:text-[5rem] font-black text-indigo-700">${item.ans}</span>`,
+                    o: options.map(w => `<span class="text-3xl sm:text-4xl md:text-6xl lg:text-[5rem] font-black text-indigo-700">${w}</span>`)
+                });
+            }
+            return qPool;
+        }
+
+        // --- Setup App ---
+        const GAMES = [
+            { id: 1, title: 'الجمع', icon: '➕', color: 'border-blue-400', generate: genGame1, total: 15 }, 
+            { id: 2, title: 'الطرح', icon: '➖', color: 'border-emerald-400', generate: genGame2, total: 15 },  
+            { id: 3, title: 'تصاعدي', icon: '📈', color: 'border-orange-400', generate: genGame3, total: 10 },
+            { id: 4, title: 'تنازلي', icon: '📉', color: 'border-purple-400', generate: genGame4, total: 10 }, 
+            { id: 5, title: 'أكبر وأصغر', icon: '⚖️', color: 'border-rose-400', generate: genGame5, total: 15 },
+            { id: 6, title: 'الرقم بالحروف', icon: '🔠', color: 'border-fuchsia-400', generate: genGame6, total: 15 },
+            { id: 7, title: 'السابق والتالي', icon: '↔️', color: 'border-teal-400', generate: genGame7, total: 15 },
+            { id: 8, title: 'الآحاد والعشرات', icon: '🔟', color: 'border-indigo-400', generate: genGame8, total: 15 },
+            { id: 9, title: 'عد واختر', icon: '🍎', color: 'border-red-400', generate: genGame9, total: 15 },
+            { id: 10, title: 'الجمع المتقدم', icon: '💯', color: 'border-sky-400', generate: genGame10, total: 15 },
+            { id: 11, title: 'الحرف الناقص', icon: '🔍', color: 'border-amber-400', generate: genGame11, total: 15 },
+            { id: 12, title: 'توصيل الصورة', icon: '🔗', color: 'border-pink-400', generate: genGame12, total: 5 }, 
+            { id: 13, title: 'أكمل التسلسل', icon: '🔢', color: 'border-violet-400', generate: genGame13, total: 15 },
+            { id: 14, title: 'لعبة الكسور', icon: '🍕', color: 'border-yellow-400', generate: genGame14, total: 10 }
+        ];
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function applyEmojis() { if (window.twemoji) { twemoji.parse(document.body); } }
+
+        function initApp() {
+            const grid = document.getElementById('gamesGrid');
+            GAMES.forEach(game => {
+                const btn = document.createElement('button');
+                btn.className = `btn-modern bg-white font-bold py-4 px-2 sm:px-4 lg:py-6 lg:px-6 rounded-2xl md:rounded-[2rem] card-shadow border-4 md:border-8 border-gray-50 hover:${game.color} text-gray-800 flex flex-col items-center justify-center gap-2 sm:gap-4 transition-all group h-full`;
+                btn.onclick = () => startGame(game);
+                
+                btn.innerHTML = `
+                    <div class="h-20 w-20 md:h-28 md:w-28 lg:h-36 lg:w-36 text-[4rem] sm:text-[5rem] lg:text-[6rem] group-hover:scale-110 transition-transform flex items-center justify-center mb-1">
+                        ${game.icon}
+                    </div>
+                    <span class="text-lg sm:text-xl md:text-2xl lg:text-3xl font-black">${game.title}</span>
+                `;
+                grid.appendChild(btn);
+            });
+            applyEmojis();
+            
+            // إضافة خاصية الضغط على إنتر لتسجيل الدخول
+            const pwdInput = document.getElementById('passwordInput');
+            if(pwdInput) {
+                pwdInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        verifyPassword();
+                    }
+                });
+            }
+        }
+
+        function showMainMenu() {
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('resultArea').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('answerArea').innerHTML = '';
+            applyEmojis();
+        }
+
+        function startGame(gameObj) {
+            currentQuestions = gameObj.generate();
+            document.getElementById('gameTitle').innerText = gameObj.icon + " " + gameObj.title;
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('scoreDisplay').innerText = toArabicNum(score);
+            document.getElementById('qTotal').innerText = toArabicNum(currentQuestions.length); 
+            
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('resultArea').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const q = currentQuestions[currentQuestionIndex];
+            document.getElementById('qCurrent').innerText = toArabicNum(currentQuestionIndex + 1);
+            document.getElementById('questionText').innerHTML = q.q;
+            
+            const progress = ((currentQuestionIndex) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            const answerArea = document.getElementById('answerArea');
+            answerArea.innerHTML = ''; 
+
+            if (q.t === 'mcq') renderMCQ(q, answerArea);
+            else if (q.t === 'mcq_large') renderMCQLarge(q, answerArea);
+            else if (q.t === 'order') renderOrder(q, answerArea);
+            else if (q.t === 'drag_sign') renderDragSign(q, answerArea);
+            else if (q.t === 'prevnext') renderPrevNext(q, answerArea);
+            else if (q.t === 'match') renderMatch(q, answerArea);
+            
+            applyEmojis();
+        }
+
+        function renderMCQ(q, container) {
+            container.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-8 w-full max-w-6xl mx-auto";
+            q.o.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = `btn-modern bg-blue-50 hover:bg-blue-100 text-blue-900 font-black py-4 md:py-10 px-4 rounded-2xl md:rounded-[1.5rem] border-4 border-blue-200 hover:border-blue-500 card-shadow transition-all text-4xl sm:text-5xl md:text-7xl flex items-center justify-center text-center relative overflow-hidden leading-snug`;
+                btn.innerHTML = opt;
+                btn.onclick = () => handleAnswer(opt === q.c, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMCQLarge(q, container) {
+            container.className = "flex flex-col gap-3 md:gap-8 w-full max-w-5xl mx-auto";
+            q.o.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = `btn-modern bg-purple-50 hover:bg-purple-100 text-purple-900 font-black py-4 sm:py-6 md:py-10 px-4 md:px-6 rounded-2xl md:rounded-[2rem] border-4 border-purple-200 hover:border-purple-500 card-shadow transition-all text-2xl sm:text-3xl md:text-5xl flex items-center justify-center text-center relative overflow-hidden`;
+                btn.innerHTML = opt;
+                btn.onclick = () => handleAnswer(opt === q.c, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        // --- Drag and Drop Renderers ---
+
+        function renderOrder(q, container) {
+            container.className = "flex flex-col items-center w-full max-w-5xl mx-auto mt-2 sm:mt-6";
+            
+            const dropCont = document.createElement('div');
+            // إجبار الترتيب على أن يكون من اليمين لليسار في جميع الألعاب
+            dropCont.className = `flex flex-wrap justify-center gap-2 md:gap-8 mb-6 md:mb-12 w-full drop-container`; 
+            
+            let correctSequence = [...q.ans];
+            let zones = [];
+
+            for(let i=0; i<4; i++) {
+                const zone = document.createElement('div');
+                zone.className = "drop-zone w-16 h-20 sm:w-20 sm:h-28 md:w-32 md:h-40 lg:w-36 lg:h-48 border-4 md:border-8 border-dashed border-gray-300 bg-gray-50 rounded-xl md:rounded-2xl flex items-center justify-center overflow-hidden";
+                dropCont.appendChild(zone);
+                zones.push(zone);
+            }
+
+            const dragCont = document.createElement('div');
+            dragCont.className = "flex flex-wrap justify-center gap-2 md:gap-8 w-full drag-container";
+
+            q.shuffled.forEach(num => {
+                const item = document.createElement('div');
+                item.className = "drag-item w-16 h-20 sm:w-20 sm:h-28 md:w-32 md:h-40 lg:w-36 lg:h-48 bg-orange-100 border-4 border-orange-400 rounded-xl md:rounded-2xl shadow-lg flex items-center justify-center text-3xl sm:text-4xl md:text-[5rem] lg:text-[6rem] font-black text-orange-700 hover:scale-105 transition-transform";
+                item.dataset.val = num;
+                item.innerHTML = toArabicNum(num);
+                dragCont.appendChild(item);
+            });
+
+            container.appendChild(dropCont);
+            container.appendChild(dragCont);
+
+            setupDragAndDrop(container, () => {
+                let allFilled = true;
+                let isCorrect = true;
+                zones.forEach((zone, i) => {
+                    if(!zone.firstElementChild) allFilled = false;
+                    else {
+                        if(parseInt(zone.firstElementChild.dataset.val) !== correctSequence[i]) isCorrect = false;
+                    }
+                });
+
+                if(allFilled) {
+                    if(isCorrect) {
+                        zones.forEach(z => {
+                            z.firstElementChild.classList.replace('bg-orange-100', 'bg-green-400');
+                            z.firstElementChild.classList.replace('text-orange-700', 'text-white');
+                            z.firstElementChild.classList.replace('border-orange-400', 'border-green-600');
+                            z.classList.add('locked');
+                        });
+                        setTimeout(() => handleAnswer(true, null), 1000);
+                    } else {
+                        playWrongSound();
+                        dropCont.classList.add('shake');
+                        setTimeout(() => {
+                            dropCont.classList.remove('shake');
+                            zones.forEach(zone => {
+                                if(zone.firstElementChild) {
+                                    let el = zone.firstElementChild;
+                                    el.style.width = ''; el.style.height = '';
+                                    el.onclick = null;
+                                    el.classList.add('hover:scale-105');
+                                    dragCont.appendChild(el);
+                                }
+                            });
+                        }, 800);
+                    }
+                }
+            });
+        }
+
+        function renderDragSign(q, container) {
+            container.className = "flex flex-col items-center w-full max-w-5xl mx-auto mt-2 sm:mt-6";
+            
+            const dropCont = document.createElement('div');
+            dropCont.className = "flex justify-center items-center gap-2 sm:gap-6 md:gap-16 mb-6 md:mb-12 w-full drop-container text-[4rem] sm:text-[6rem] md:text-[8rem] lg:text-[10rem] text-amber-600 flex-wrap";
+            
+            dropCont.innerHTML = `<span>${toArabicNum(q.a)}</span><div class="drop-zone w-16 h-16 sm:w-24 sm:h-24 md:w-40 md:h-40 border-4 md:border-8 border-dashed border-gray-400 rounded-2xl md:rounded-3xl flex items-center justify-center overflow-hidden"></div><span>${toArabicNum(q.b)}</span>`;
+
+            const dragCont = document.createElement('div');
+            dragCont.className = "flex flex-wrap justify-center gap-3 sm:gap-6 md:gap-12 w-full drag-container";
+
+            const signs = ['>', '<', '='];
+            const svgs = {'>': svgGreaterRight, '<': svgGreaterLeft, '=': svgEqual};
+            
+            signs.forEach(sign => {
+                const item = document.createElement('div');
+                item.className = "drag-item w-16 h-16 sm:w-24 sm:h-24 md:w-40 md:h-40 bg-rose-50 border-4 border-rose-300 rounded-2xl md:rounded-3xl shadow-lg flex items-center justify-center text-rose-500 hover:scale-105 transition-transform";
+                item.dataset.val = sign; 
+                item.innerHTML = svgs[sign];
+                dragCont.appendChild(item);
+            });
+
+            container.appendChild(dropCont);
+            container.appendChild(dragCont);
+
+            setupDragAndDrop(container, () => {
+                const zone = dropCont.querySelector('.drop-zone');
+                if(zone.firstElementChild) {
+                    if(svgequalCheck(zone.firstElementChild.dataset.val, q.ans)) {
+                        zone.firstElementChild.classList.replace('bg-rose-50', 'bg-green-300');
+                        zone.classList.add('locked');
+                        setTimeout(() => handleAnswer(true, null), 1000);
+                    } else {
+                        playWrongSound();
+                        zone.classList.add('shake');
+                        setTimeout(() => {
+                            zone.classList.remove('shake');
+                            let el = zone.firstElementChild;
+                            el.style.width = ''; el.style.height = '';
+                            el.onclick = null;
+                            el.classList.add('hover:scale-105');
+                            dragCont.appendChild(el);
+                        }, 800);
+                    }
+                }
+            });
+
+            function svgequalCheck(val, ans) {
+                if(ans === svgGreaterRight && val === '>') return true;
+                if(ans === svgGreaterLeft && val === '<') return true;
+                if(ans === svgEqual && val === '=') return true;
+                return false;
+            }
+        }
+
+        function renderPrevNext(q, container) {
+            container.className = "flex flex-col items-center w-full max-w-5xl mx-auto mt-2 sm:mt-6";
+            
+            const dropCont = document.createElement('div');
+            dropCont.className = "flex justify-center items-center gap-2 sm:gap-4 md:gap-12 mb-6 md:mb-12 w-full drop-container text-[3rem] sm:text-[5rem] md:text-[7rem] lg:text-[9rem] text-blue-700 flex-wrap";
+            
+            dropCont.innerHTML = `<div class="drop-zone w-16 h-20 sm:w-24 sm:h-32 md:w-36 md:h-48 border-4 md:border-8 border-dashed border-gray-400 bg-gray-50 rounded-xl md:rounded-2xl flex items-center justify-center overflow-hidden" data-idx="0"></div><span class="mx-1 md:mx-6 drop-shadow-md font-black">${toArabicNum(q.n)}</span><div class="drop-zone w-16 h-20 sm:w-24 sm:h-32 md:w-36 md:h-48 border-4 md:border-8 border-dashed border-gray-400 bg-gray-50 rounded-xl md:rounded-2xl flex items-center justify-center overflow-hidden" data-idx="1"></div>`;
+
+            const dragCont = document.createElement('div');
+            dragCont.className = "flex flex-wrap justify-center gap-2 sm:gap-4 md:gap-8 w-full drag-container";
+
+            q.shuffled.forEach(num => {
+                const item = document.createElement('div');
+                item.className = "drag-item w-16 h-20 sm:w-24 sm:h-32 md:w-36 md:h-48 bg-teal-50 border-4 border-teal-400 rounded-xl md:rounded-2xl shadow-lg flex items-center justify-center text-3xl sm:text-5xl md:text-[5rem] lg:text-[7rem] font-black text-teal-700 hover:scale-105 transition-transform";
+                item.dataset.val = num;
+                item.innerHTML = toArabicNum(num);
+                dragCont.appendChild(item);
+            });
+
+            container.appendChild(dropCont);
+            container.appendChild(dragCont);
+
+            setupDragAndDrop(container, () => {
+                const zones = dropCont.querySelectorAll('.drop-zone');
+                if(zones[0].firstElementChild && zones[1].firstElementChild) {
+                    let pVal = parseInt(zones[0].firstElementChild.dataset.val); 
+                    let nVal = parseInt(zones[1].firstElementChild.dataset.val); 
+                    if(pVal === q.prev && nVal === q.next) {
+                        zones.forEach(z => {
+                            z.firstElementChild.classList.replace('bg-teal-50', 'bg-green-400');
+                            z.firstElementChild.classList.replace('text-teal-700', 'text-white');
+                            z.firstElementChild.classList.replace('border-teal-400', 'border-green-600');
+                            z.classList.add('locked');
+                        });
+                        setTimeout(() => handleAnswer(true, null), 1000);
+                    } else {
+                        playWrongSound();
+                        dropCont.classList.add('shake');
+                        setTimeout(() => {
+                            dropCont.classList.remove('shake');
+                            zones.forEach(zone => {
+                                if(zone.firstElementChild) {
+                                    let el = zone.firstElementChild;
+                                    el.style.width = ''; el.style.height = '';
+                                    el.onclick = null;
+                                    el.classList.add('hover:scale-105');
+                                    dragCont.appendChild(el);
+                                }
+                            });
+                        }, 800);
+                    }
+                }
+            });
+        }
+
+        function renderMatch(q, container) {
+            container.className = "flex flex-row justify-center gap-2 sm:gap-4 md:gap-16 lg:gap-24 w-full max-w-5xl mx-auto";
+            const wordsCol = document.createElement('div'); wordsCol.className = "flex flex-col gap-2 md:gap-8 w-1/2 max-w-[150px] sm:max-w-xs md:max-w-md";
+            const emojisCol = document.createElement('div'); emojisCol.className = "flex flex-col gap-2 md:gap-8 w-1/2 max-w-[150px] sm:max-w-xs md:max-w-md";
+            let words = shuffleArray([...q.pairs]); let emojis = shuffleArray([...q.pairs]);
+            let selectedWordBtn = null; let selectedEmojiBtn = null; let matchedCount = 0;
+            
+            function checkMatch() {
+                if(selectedWordBtn && selectedEmojiBtn) {
+                    if(selectedWordBtn.dataset.val === selectedEmojiBtn.dataset.val) {
+                        selectedWordBtn.classList.replace('bg-blue-50', 'bg-green-400');
+                        selectedWordBtn.classList.replace('text-blue-900', 'text-white');
+                        selectedEmojiBtn.classList.replace('bg-indigo-50', 'bg-green-400');
+                        selectedWordBtn.insertAdjacentHTML('beforeend', '<div class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-60 rounded-[inherit] text-4xl sm:text-5xl md:text-7xl lg:text-8xl pop-out z-10" style="backdrop-filter: blur(2px);">✅</div>');
+                        selectedEmojiBtn.insertAdjacentHTML('beforeend', '<div class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-60 rounded-[inherit] text-4xl sm:text-5xl md:text-7xl lg:text-8xl pop-out z-10" style="backdrop-filter: blur(2px);">✅</div>');
+                        applyEmojis();
+                        selectedWordBtn.disabled = true; selectedEmojiBtn.disabled = true;
+                        selectedWordBtn = null; selectedEmojiBtn = null;
+                        matchedCount++;
+                        showCenterFeedback(true); 
+                        if(matchedCount === q.pairs.length) {
+                            setTimeout(() => { score += 1; document.getElementById('scoreDisplay').innerText = toArabicNum(score); currentQuestionIndex++; loadQuestion(); }, 1500);
+                        }
+                    } else {
+                        showCenterFeedback(false); 
+                        let wBtn = selectedWordBtn; let eBtn = selectedEmojiBtn;
+                        setTimeout(() => { wBtn.classList.remove('border-blue-500', 'scale-105', 'ring-2', 'md:ring-4', 'ring-blue-400'); eBtn.classList.remove('border-blue-500', 'scale-105', 'ring-2', 'md:ring-4', 'ring-blue-400'); }, 500);
+                        selectedWordBtn = null; selectedEmojiBtn = null;
+                    }
+                }
+            }
+
+            words.forEach(p => {
+                const btn = document.createElement('button');
+                btn.className = "btn-modern bg-blue-50 hover:bg-blue-100 text-blue-900 font-black py-3 sm:py-4 md:py-8 lg:py-10 px-1 md:px-4 rounded-xl md:rounded-[2rem] border-2 md:border-4 border-blue-200 card-shadow transition-all flex items-center justify-center relative overflow-hidden w-full h-[80px] sm:h-[100px] md:h-auto";
+                btn.innerHTML = p.w; btn.dataset.val = p.val;
+                btn.onclick = () => { if(btn.disabled) return; if(selectedWordBtn) selectedWordBtn.classList.remove('border-blue-500', 'scale-105', 'ring-2', 'md:ring-4', 'ring-blue-400'); selectedWordBtn = btn; btn.classList.add('border-blue-500', 'scale-105', 'ring-2', 'md:ring-4', 'ring-blue-400'); checkMatch(); };
+                wordsCol.appendChild(btn);
+            });
+            emojis.forEach(p => {
+                const btn = document.createElement('button');
+                btn.className = "btn-modern bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-black py-3 sm:py-4 md:py-8 lg:py-10 px-1 md:px-4 rounded-xl md:rounded-[2rem] border-2 md:border-4 border-indigo-200 card-shadow transition-all flex items-center justify-center relative overflow-hidden w-full h-[80px] sm:h-[100px] md:h-auto";
+                btn.innerHTML = p.e; btn.dataset.val = p.val;
+                btn.onclick = () => { if(btn.disabled) return; if(selectedEmojiBtn) selectedEmojiBtn.classList.remove('border-blue-500', 'scale-105', 'ring-2', 'md:ring-4', 'ring-blue-400'); selectedEmojiBtn = btn; btn.classList.add('border-blue-500', 'scale-105', 'ring-2', 'md:ring-4', 'ring-blue-400'); checkMatch(); };
+                emojisCol.appendChild(btn);
+            });
+            container.appendChild(wordsCol); container.appendChild(emojisCol);
+        }
+
+        function handleAnswer(isCorrect, element) {
+            const container = document.getElementById('answerArea');
+            container.style.pointerEvents = 'none';
+
+            if(element && isCorrect) {
+                element.classList.add('bg-green-400', 'text-white', 'border-green-600', 'scale-110');
+                element.insertAdjacentHTML('beforeend', '<div class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-60 rounded-[inherit] text-6xl md:text-8xl lg:text-[8rem] pop-out z-10" style="backdrop-filter: blur(2px);">✅</div>');
+            }
+            if(element && !isCorrect) {
+                element.classList.add('bg-red-400', 'text-white', 'border-red-600');
+                element.insertAdjacentHTML('beforeend', '<div class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-60 rounded-[inherit] text-6xl md:text-8xl lg:text-[8rem] pop-out z-10" style="backdrop-filter: blur(2px);">❌</div>');
+            }
+
+            showCenterFeedback(isCorrect);
+
+            setTimeout(() => {
+                if(isCorrect) {
+                    score += 1; 
+                    document.getElementById('scoreDisplay').innerText = toArabicNum(score);
+                    container.style.pointerEvents = 'auto';
+                    currentQuestionIndex++;
+                    loadQuestion();
+                } else {
+                    if(element) element.classList.remove('bg-red-400', 'text-white', 'border-red-600');
+                    if(element) element.querySelectorAll('.pop-out').forEach(e => e.remove());
+                    container.style.pointerEvents = 'auto';
+                }
+            }, 1200);
+        }
+
+        function showCenterFeedback(isCorrect) {
+            const overlay = document.getElementById('centerScreenFeedback');
+            const icon = document.getElementById('centerIcon');
+            
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            
+            if (isCorrect) {
+                icon.innerHTML = '✅';
+                icon.className = "text-[8rem] sm:text-[12rem] md:text-[20rem] lg:text-[25rem] drop-shadow-2xl transform scale-0 transition-transform duration-300 ease-out flex items-center justify-center pop-out";
+                playCorrectSound();
+            } else {
+                icon.innerHTML = '❌';
+                icon.className = "text-[8rem] sm:text-[12rem] md:text-[20rem] lg:text-[25rem] drop-shadow-2xl transform scale-0 transition-transform duration-300 ease-out flex items-center justify-center shake text-red-500";
+                playWrongSound();
+            }
+            
+            applyEmojis();
+
+            setTimeout(() => {
+                icon.classList.remove('pop-out', 'shake');
+                icon.classList.add('scale-0');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                }, 300);
+            }, 1000);
+        }
+
+        function endGame() {
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('resultArea').classList.remove('hidden');
+            document.getElementById('finalScore').innerText = toArabicNum(score);
+            
+            setTimeout(playCorrectSound, 100);
+            setTimeout(playCorrectSound, 400);
+            setTimeout(playCorrectSound, 700);
+            applyEmojis();
+        }
+
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
